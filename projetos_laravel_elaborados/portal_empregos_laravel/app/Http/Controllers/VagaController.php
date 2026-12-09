@@ -23,18 +23,89 @@ class VagaController extends Controller
     }
 
     // Método exclusivo para candidatos (exibi todas as vagas disponíveis)
-    public function vagasDisponiveis()
+    public function vagasDisponiveis(Request $request)
     {
-        // filtra os status "disponível"
+        // Validação dos parâmetros de pesquisa
+        $request->validate([
+            'titulo' => 'nullable|string|max:255',
+            'localizacao' => 'nullable|string|max:255',
+            'salario_min' => 'nullable|numeric|min:0',
+            'salario_max' => 'nullable|numeric|min:0',
+        ]);
+
+        // Validação da faixa salarial
+        if (
+            $request->filled('salario_min') &&
+            $request->filled('salario_max') &&
+            $request->input('salario_min') > $request->input('salario_max')
+        ) {
+            return redirect()
+                ->route('vagas.disponiveis')
+                ->withInput()
+                ->withErrors([
+                    'salario_max' => 'O salário máximo não pode ser inferior ao salário mínimo.',
+                ]);
+        }
+
+        // Busca o status disponível
         $statusDisponivel = $this->buscarStatusDisponivel();
 
-        // Filtra as vagas disponíveis
-        $vagas = Vaga::where(
-            'idStatus',
-            $statusDisponivel->id
-        )->get();
+        // Construção dinâmica da consulta
+        $vagas = Vaga::where('idStatus', $statusDisponivel->id)
 
-        // Retorna o resultado de todas as vagas disponíveis
+            // Pesquisa por título
+            ->when(
+                $request->filled('titulo'),
+                fn($query) => $query->where(
+                    'titulo',
+                    'ILIKE',
+                    '%' . $request->input('titulo') . '%'
+                )
+            )
+
+            // Filtro por localização
+            ->when(
+                $request->filled('localizacao'),
+                fn($query) => $query->where(
+                    'localizacao',
+                    'ILIKE',
+                    '%' . $request->input('localizacao') . '%'
+                )
+            )
+
+            // Filtro por salário mínimo
+            ->when(
+                $request->filled('salario_min'),
+                fn($query) => $query->where(
+                    'salario',
+                    '>=',
+                    $request->input('salario_min')
+                )
+            )
+
+            // Filtro por salário máximo
+            ->when(
+                $request->filled('salario_max'),
+                fn($query) => $query->where(
+                    'salario',
+                    '<=',
+                    $request->input('salario_max')
+                )
+            )
+
+            // Carrega o relacionamento
+            ->with('statusVaga')
+
+            // Ordena pelas vagas mais recentes
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+
+            // Realiza a paginação dos resultados
+            ->paginate(10)
+
+            // Preserva os parâmetros da pesquisa
+            ->withQueryString();
+
         return view('vagas.disponiveis', compact('vagas'));
     }
 
