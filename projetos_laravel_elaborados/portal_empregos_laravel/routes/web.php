@@ -4,6 +4,7 @@ use App\Http\Controllers\CurriculoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\InscricaoController;
 use App\Http\Controllers\VagaController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // ROTAS PÚBLICAS
@@ -89,6 +90,10 @@ Route::middleware(['auth', 'tipo:1'])->group(function () {
     // Função de cancelamento/desistência da vaga
     Route::patch('/inscricoes/{inscricao}/cancelar', [InscricaoController::class, 'cancelar'])
         ->name('inscricoes.cancelar');
+
+    //  Rota do dashboard para o candidato
+    Route::get('/dashboard/candidato', [DashboardController::class, 'candidato'])
+        ->name('dashboard.candidato');
 });
 
 // GRUPO DE EMPRESAS
@@ -112,4 +117,8 @@ Route::middleware(['auth', 'tipo:2'])->group(function () {
 
     Route::patch('/inscricoes/{inscricao}/rejeitar', [InscricaoController::class, 'rejeitar'])
         ->name('inscricoes.rejeitar');
+
+    // Rota de dashboard para empresas
+    Route::get('/dashboard/empresa', [DashboardController::class, 'empresa'])
+        ->name('dashboard.empresa');
 });
