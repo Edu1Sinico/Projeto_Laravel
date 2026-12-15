@@ -43,6 +43,15 @@ class UsuarioController extends Controller
         // Renova o identificador da sessão por segurança
         $request->session()->regenerate();
 
+        // Redireciona conforme o tipo de usuário
+        if ($usuario->idTipoUsuario == 1) {
+            return redirect()->route('dashboard.candidato');
+        }
+
+        if ($usuario->idTipoUsuario == 2) {
+            return redirect()->route('dashboard.empresa');
+        }
+
         // Redireciona para a página inicial
         return redirect()->route('home')->with('success', 'Usuário logado com sucesso.');
     }

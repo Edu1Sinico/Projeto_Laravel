@@ -27,7 +27,7 @@ $descPreenchida = $descProduto ?? "Sem descrição";
 
 $subtotal = $precoProduto * $qtdeComprada;
 
-$valorDescontado = ($subtotal * (DESCONTO_PERCENTUAL / 100));
+$valorDescontado = $subtotal * (DESCONTO_PERCENTUAL / 100);
 
 $valorFinal = $subtotal - $valorDescontado;
 
@@ -35,8 +35,8 @@ $qtdeRestante = $qtdeProduto - $qtdeComprada;
 
 // Comparação de quantidade comprada utilizando "==" e "===":
 
-$comp1 = $qtdeComprada == "3";
-$comp2 = $qtdeComprada === "3";
+$comparacaoSimples = $qtdeComprada == "3";
+$comparacaoEstrita = $qtdeComprada === "3";
 
 
 // Exibindo informações:
@@ -60,10 +60,10 @@ echo "Estoque restante: {$qtdeRestante}" . PHP_EOL;
 echo PHP_EOL . "===== VERIFICAÇÕES =====" . PHP_EOL;
 
 echo "Comparação com \"==\": ";
-var_dump($comp1);
+var_dump($comparacaoSimples);
 
 echo "Comparação com \"===\": ";
-var_dump($comp2);
+var_dump($comparacaoEstrita);
 
 
 

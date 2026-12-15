@@ -21,3 +21,13 @@
 <a href="{{ route('vagas.disponiveis') }}">
     Pesquisar vagas
 </a>
+
+<br><br>
+
+<form action="{{ route('usuarios.logout') }}" method="POST">
+    @csrf
+
+    <button type="submit">
+        Sair
+    </button>
+</form>
