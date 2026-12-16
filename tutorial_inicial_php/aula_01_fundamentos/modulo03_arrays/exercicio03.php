@@ -59,12 +59,23 @@ unset($produtos[2]);
 
 $produtos = array_values($produtos);
 
+// 8. Utilizar ?? para apresentar descrições nulas como "Sem descrição".
+
+// O operador "&" pega diretamente a referência original do array
+
+foreach ($produtos as &$produto) {
+    $produto["descricao"] = $produto["descricao"] ?? "Sem descrição";
+}
+
+unset($produto);
+
 // 7. Listar todos os produtos utilizando foreach.
 
 echo "===== PRODUTOS CADASTRADOS ====";
 
 foreach ($produtos as $produto) {
-    echo PHP_EOL . "Nome: {$produto["nome"]}" . PHP_EOL;
+    echo PHP_EOL . "ID: {$produto["id"]}" . PHP_EOL;
+    echo "Nome: {$produto["nome"]}" . PHP_EOL;
     echo "Descrição: {$produto["descricao"]}" . PHP_EOL;
     echo "Preço: R$ " . number_format($produto["preco"], 2, ",", ".") . PHP_EOL;
     echo "Quantidade: {$produto["quantidade"]}" . PHP_EOL;
@@ -73,11 +84,7 @@ foreach ($produtos as $produto) {
     echo PHP_EOL . "---------------------" . PHP_EOL;
 }
 
-// 8. Utilizar ?? para apresentar descrições nulas como "Sem descrição".
 
-foreach ($produtos as $produto) {
-    $produto["descricao"] = $produto["descricao"] ?? "Sem descrição";
-}
 
 // 9. Calcular o valor total em estoque de cada produto.
 
