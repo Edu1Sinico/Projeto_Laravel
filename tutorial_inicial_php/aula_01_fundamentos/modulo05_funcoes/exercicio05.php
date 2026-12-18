@@ -43,7 +43,7 @@ function validarVenda(array $produtos, int $quantidade): array
     if ($quantidade <= 0) {
         return [
             "sucesso" => false,
-            "mensagem" => "Quantidade inválido."
+            "mensagem" => "Quantidade inválido"
         ];
     }
 
@@ -51,14 +51,14 @@ function validarVenda(array $produtos, int $quantidade): array
         if ($produto["quantidade"] < $quantidade) {
             return [
                 "sucesso" => false,
-                "mensagem" => "Estoque insuficiente."
+                "mensagem" => "Estoque insuficiente"
             ];
         }
     }
 
     return [
         "sucesso" => true,
-        "mensagem" => "Venda válida."
+        "mensagem" => "Venda válida"
     ];
 }
 
@@ -71,7 +71,7 @@ function realizarVenda(array &$produtos, int $id, int $quantidade): array
     if (!$validacaoVenda["sucesso"]) {
         return [
             "sucesso" => false,
-            "mensagem" => "Erro ao realizar a venda: {$validacaoVenda["mensagem"]}"
+            "mensagem" => "Erro ao realizar a venda: {$validacaoVenda["mensagem"]}."
         ];
     }
 
@@ -99,12 +99,23 @@ function realizarVenda(array &$produtos, int $id, int $quantidade): array
 // Função para classificação do estoque
 function classificarEstoque(int $quantidade): string
 {
-    return "";
+    return match (true) {
+        $quantidade < 0 => "Valor inválido",
+        $quantidade === 0 => "Indisponível",
+        $quantidade <= 5 => "Estoque baixo",
+        default => "Disponível"
+    };
 }
 
 // Função para retornar uma array contendo apenas os produtos disponíveis
 function listarProdutosDisponiveis(array $produtos): array
 {
+    foreach ($produtos as $produto) {
+        $statusEstoque = classificarEstoque($produto["quantidade"]);
+
+        
+    }
+
     return [];
 }
 
