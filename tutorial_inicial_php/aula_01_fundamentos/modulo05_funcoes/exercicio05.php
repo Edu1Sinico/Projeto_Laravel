@@ -12,6 +12,10 @@ $produtos = [
     ["id" => 5, "nome" => "Webcam", "preco" => 180.0, "quantidade" => 2]
 ];
 
+// Variáveis
+$idProduto = 4;
+$quantidadeComprada = 3;
+
 /* 
 Funções necessárias:
 
@@ -38,8 +42,9 @@ function buscarProdutoIndice(array $produtos, int $id): ?int
 }
 
 // Verificar se a quantidade é válida e se existe estoque suficiente
-function validarVenda(array $produtos, int $quantidade): array
+function validarVenda(array $produtos, int $id, int $quantidade): array
 {
+
     if ($quantidade <= 0) {
         return [
             "sucesso" => false,
@@ -48,6 +53,13 @@ function validarVenda(array $produtos, int $quantidade): array
     }
 
     foreach ($produtos as $produto) {
+
+        // Verifica se o produto corresponde ao ID informado
+        if ($produto["id"] !== $id) {
+            continue;
+        }
+
+        // Verifica se existe estoque suficiente
         if ($produto["quantidade"] < $quantidade) {
             return [
                 "sucesso" => false,
@@ -66,7 +78,7 @@ function validarVenda(array $produtos, int $quantidade): array
 function realizarVenda(array &$produtos, int $id, int $quantidade): array
 {
     $indiceProduto = buscarProdutoIndice($produtos, $id);
-    $validacaoVenda = validarVenda($produtos, $quantidade);
+    $validacaoVenda = validarVenda($produtos, $id, $quantidade);
 
     if (!$validacaoVenda["sucesso"]) {
         return [
@@ -91,7 +103,7 @@ function realizarVenda(array &$produtos, int $id, int $quantidade): array
         "produto" => $produtos[$indiceProduto]["nome"],
         "precoUnitario" => $produtos[$indiceProduto]["preco"],
         "quantidadeComprada" => $quantidade,
-        "valorTotal" => $valorTotal,
+        "valorTotal" =>  $valorTotal,
         "estoqueRestante" => $produtos[$indiceProduto]["quantidade"]
     ];
 }
@@ -110,17 +122,94 @@ function classificarEstoque(int $quantidade): string
 // Função para retornar uma array contendo apenas os produtos disponíveis
 function listarProdutosDisponiveis(array $produtos): array
 {
-    foreach ($produtos as $produto) {
-        $statusEstoque = classificarEstoque($produto["quantidade"]);
+    $produtosDisponiveis = [];
 
-        
+    foreach ($produtos as $produto) {
+
+        if ($produto["quantidade"] <= 0) {
+            continue;
+        }
+
+        $produtosDisponiveis[] = $produto["nome"];
     }
 
-    return [];
+    return $produtosDisponiveis;
 }
 
 // Função para gerar um relatório de estoque
 function gerarRelatorioEstoque(array $produtos): array
 {
-    return [];
+    $totalDisponivel = 0;
+    $totalIndisponivel = 0;
+    $totalEstoqueBaixo = 0;
+
+    foreach ($produtos as $produto) {
+        $statusProduto = classificarEstoque($produto["quantidade"]);
+
+        if ($statusProduto === "Disponível") {
+            $totalDisponivel++;
+        } elseif ($statusProduto === "Estoque baixo") {
+            $totalEstoqueBaixo++;
+        } elseif ($statusProduto === "Indisponível") {
+            $totalIndisponivel++;
+        }
+    }
+
+    return [
+        "estoqueNormal" => $totalDisponivel,
+        "estoqueBaixo" => $totalEstoqueBaixo,
+        "indisponiveis" => $totalIndisponivel,
+        "totalProdutos" => count($produtos)
+    ];
 }
+
+// Funções para exibição dos dados
+
+function exibirVenda(array $produtos, int $id, int $quantidade): void
+{
+    echo "===== PROCESSAMENTO DA VENDA =====" . PHP_EOL;
+
+    $vendaRealizada = realizarVenda($produtos, $id, $quantidade);
+
+    if (!$vendaRealizada["sucesso"]) {
+        echo $vendaRealizada["mensagem"];
+        return;
+    }
+
+    echo "Produto: {$vendaRealizada["produto"]}" . PHP_EOL;
+    echo "Preço unitário: R$ " . number_format((float)$vendaRealizada["precoUnitario"], 2, ",", ".") . PHP_EOL;
+    echo "Quantidade comprada: {$vendaRealizada["quantidadeComprada"]}" . PHP_EOL;
+    echo "Valor total: R$ " . number_format((float)$vendaRealizada["valorTotal"], 2, ",", ".") . PHP_EOL;
+    echo "Estoque restante: {$vendaRealizada["estoqueRestante"]}" . PHP_EOL;
+
+    echo PHP_EOL . $vendaRealizada["mensagem"] . PHP_EOL;
+}
+
+function exibirProdutosDisponiveis(array $produtos): void
+{
+    $produtosDisponiveis = listarProdutosDisponiveis($produtos);
+
+    echo PHP_EOL . "===== PRODUTOS DISPONÍVEIS PARA VENDA =====" . PHP_EOL;
+
+    for ($i = 0; $i < count($produtosDisponiveis); $i++) {
+        echo $produtosDisponiveis[$i] . PHP_EOL;
+    }
+}
+
+function exibirRelatorioEstoque(array $produtos): void
+{
+    $relatorioEstoque = gerarRelatorioEstoque($produtos);
+
+    echo PHP_EOL . "===== RESUMO =====" . PHP_EOL;
+
+    echo "Estoque normal: {$relatorioEstoque["estoqueNormal"]}" . PHP_EOL;
+    echo "Estoque baixo: {$relatorioEstoque["estoqueBaixo"]}" . PHP_EOL;
+    echo "Indisponíveis: {$relatorioEstoque["indisponiveis"]}" . PHP_EOL;
+    echo "Total de produtos: {$relatorioEstoque["totalProdutos"]}" . PHP_EOL;
+}
+
+// Exibição final:
+
+exibirVenda($produtos, $idProduto, $quantidadeComprada);
+exibirProdutosDisponiveis($produtos);
+exibirRelatorioEstoque($produtos);
