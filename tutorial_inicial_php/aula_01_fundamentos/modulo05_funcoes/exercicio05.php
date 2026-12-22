@@ -163,14 +163,14 @@ function exibirVenda(array $resultadoVenda): void
     echo "===== PROCESSAMENTO DA VENDA =====" . PHP_EOL;
 
     if (!$resultadoVenda["sucesso"]) {
-        echo "Erro ao realizar à venda: " . $resultadoVenda["mensagem"] . PHP_EOL;
+        echo "Erro ao realizar a venda: " . $resultadoVenda["mensagem"] . PHP_EOL;
         return;
     }
 
     echo "Produto: {$resultadoVenda["produto"]}" . PHP_EOL;
-    echo "Preço unitário: R$ " . number_format((float)$resultadoVenda["precoUnitario"], 2, ",", ".") . PHP_EOL;
+    echo "Preço unitário: R$ " . number_format($resultadoVenda["precoUnitario"], 2, ",", ".") . PHP_EOL;
     echo "Quantidade comprada: {$resultadoVenda["quantidadeComprada"]}" . PHP_EOL;
-    echo "Valor total: R$ " . number_format((float)$resultadoVenda["valorTotal"], 2, ",", ".") . PHP_EOL;
+    echo "Valor total: R$ " . number_format($resultadoVenda["valorTotal"], 2, ",", ".") . PHP_EOL;
     echo "Estoque restante: {$resultadoVenda["estoqueRestante"]}" . PHP_EOL;
 
     echo PHP_EOL . $resultadoVenda["mensagem"] . PHP_EOL;
