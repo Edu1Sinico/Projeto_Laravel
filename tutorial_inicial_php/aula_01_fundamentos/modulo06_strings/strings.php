@@ -529,7 +529,7 @@ $json = json_encode(
 echo $json;
 
 /*
-Resultado:
+Resultado (em JSON):
 
 {
     "id": 1,
@@ -537,3 +537,13 @@ Resultado:
     "preco": 120
 }
 */
+
+// Podemos realizar a operação inversa:
+
+$produtoConvertido = json_decode($json, true);
+
+echo $produtoConvertido["nome"];
+
+// O segundo parâmetro true faz com que objetos JSON sejam convertidos em arrays associativos.
+
+
