@@ -33,8 +33,8 @@ echo $produtos[2]; // Monitor
 
 // Adicionando um elemento (normalmente, utilizamos ele para adicionar apenas um elemento):
 
-$produto[] = "Headset";
-$produto[] = "Webcam";
+$produtos[] = "Headset";
+$produtos[] = "Webcam";
 
 print_r($produtos); // Exibi cada elemento da array e seu índice
 
