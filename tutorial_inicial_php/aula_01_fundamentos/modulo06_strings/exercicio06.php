@@ -43,8 +43,8 @@ $categoriasPermitidas = [
 // Dados recebidos para o cadastro de um novo produto:
 
 $dadosFormulario = [
-    "nome" => "    Headset Gamer    ",
-    "descricao" => "   Headset com microfone integrado   ",
+    "nome" => "   Headset Gamer    ",
+    "descricao" => "   Headset com microfone integrado    ",
     "categoria" => "   Periféricos   ",
     "preco" => "150.00",
     "quantidade" => "8"
@@ -54,7 +54,7 @@ $dadosFormulario = [
 function normalizarDadosProduto(array $dados): array
 {
     $dadosNormalizado["nome"] = trim($dados["nome"] ?? "");
-    $dadosNormalizado["descricao"] = !empty(trim($dados["descricao"])) ? trim($dados["descricao"]) : null;
+    $dadosNormalizado["descricao"] = !empty($dados["descricao"]) ? trim($dados["descricao"]) : null;
     $dadosNormalizado["categoria"] = trim($dados["categoria"] ?? "");
     $dadosNormalizado["preco"] = trim($dados["preco"] ?? "");
     $dadosNormalizado["quantidade"] = trim($dados["quantidade"] ?? "");
@@ -65,40 +65,89 @@ function normalizarDadosProduto(array $dados): array
 // Função para validação dos dados
 function validarDadosProduto(array $dados, array $categoriasPermitidas): array
 {
+    $erros = [];
 
-    // Validação do nome (obrigatório, entre 3 e 100 caracteres.)
-    $validacaoTamanhoNome = (bool) filter_var(
-        mb_strlen($dados["nome"]),
-        FILTER_VALIDATE_INT,
+    // Validação do nome (obrigatório, entre 3 e 100 caracteres)
+    $tamanhoNome = mb_strlen($dados["nome"]);
+
+    if ($tamanhoNome < 3 || $tamanhoNome > 100) {
+        $erros[] = "Nome inválido! O nome precisa estar entre 3 e 100 caracteres.";
+    }
+
+    // Validação da descrição (opcional, máximo de 255 caracteres)
+
+    $tamanhoDescricao = 0;
+
+    if (isset($dados["descricao"])) {
+        $tamanhoDescricao = mb_strlen($dados["descricao"]);
+    }
+
+    if ($tamanhoDescricao > 255) {
+        $erros[] = "Descrição inválida! Valor máximo de caracteres: 255.";
+    }
+
+    // Validação de categoria (deve existir no array de categorias permitidas)
+
+    $categoriaInformada = $dados["categoria"];
+
+    if (!in_array($categoriaInformada, $categoriasPermitidas, true)) {
+        $erros[] = "Categoria inválida! Categoria informada não corresponde com nosso histórico.";
+    }
+
+    // Validação de preço (número válido e maior que zero)
+
+    $validacaoPreco = is_numeric($dados["preco"]);
+
+    if (!$validacaoPreco) {
+        $erros[] = "Preço inválida! Por favor, informe apenas números.";
+    }
+
+    $validacaoPreco = filter_var(
+        (float) $dados["preco"],
+        FILTER_VALIDATE_FLOAT,
         [
             "options" => [
-                "min_range" => 3,
-                "max_range" => 100
+                "min_range" => 1
             ]
         ]
     );
 
-    var_dump($validacaoTamanhoNome);
-
-    if (!$validacaoTamanhoNome) {
-        return [
-            "sucesso" => false,
-            "mensagem" => "Nome inválido! O nome precisa estar entre 3 e 100 caracteres."
-        ];
+    if (!$validacaoPreco) {
+        $erros[] = "Preço inválida! Por favor, informe um valor maior que zero.";
     }
 
-    // Validação da descrição (opcional, máximo de 255 caracteres.)
+    // Validação da quantidade (número inteiro válido, maior ou igual a zero)
 
-    if ($dados["descricao"] !== null && $dados["descricao"] > 255) {
+    $validacaoNumero = is_numeric($dados["quantidade"]);
+
+    if (!$validacaoNumero) {
+        $erros[] = "Quantidade inválida! Por favor, informe apenas números.";
+    }
+
+    $validacaoNumero = filter_var(
+        (int) $dados["quantidade"],
+        FILTER_VALIDATE_INT,
+        [
+            "options" => [
+                "min_range" => 0
+            ]
+        ]
+    );
+
+    if (!$validacaoNumero) {
+        $erros[] = "Quantidade inválida! Por favor, informe um valor maior ou igual a zero.";
+    }
+
+    if (!empty($erros)) {
         return [
             "sucesso" => false,
-            "mensagem" => "Nome inválido! O nome precisa estar entre 3 e 100 caracteres."
+            "erros" => $erros
         ];
     }
 
     return [
         "sucesso" => true,
-        "mensagem" => "Os dados foram validados com sucesso!"
+        "erros" => []
     ];
 }
 
@@ -129,7 +178,7 @@ function gerarResumoProduto(array $produto): string
 $dadosFormulario = normalizarDadosProduto($dadosFormulario);
 
 print_r($dadosFormulario);
-var_dump($dadosFormulario["nome"]);
+// var_dump($dadosFormulario["categoria"]);
 
 $status = validarDadosProduto($dadosFormulario, $categoriasPermitidas);
 
