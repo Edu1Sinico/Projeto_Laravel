@@ -43,7 +43,7 @@ $categoriasPermitidas = [
 // Dados recebidos para o cadastro de um novo produto:
 
 $dadosFormulario = [
-    "nome" => "   Headset Gamer    ",
+    "nome" => "   Headset Gamer   ",
     "descricao" => "   Headset com microfone integrado    ",
     "categoria" => "   Periféricos   ",
     "preco" => "150.00",
@@ -154,19 +154,86 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
 // Função para gerar o código do produto
 function gerarCodigoProduto(int $id): string
 {
-    return "";
+    $codigo = sprintf("PROD-%03d", $id);
+
+    return $codigo;
 }
 
 // Função para cadastrar um produto
 function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermitidas): array
 {
-    return [];
+    // Normalização e validação dos dados
+    $dadosFormulario = normalizarDadosProduto($dados);
+
+    $status = validarDadosProduto($dadosFormulario, $categoriasPermitidas);
+
+    if (!$status["sucesso"]) {
+        return $status;
+    }
+
+    // Geração do código do produto
+    $produtosIDs = array_column($produtos, "id");
+
+    $codigoProduto = gerarCodigoProduto(max($produtosIDs) + 1);
+
+    // Conversão de preço e quantidade
+
+    $precoConvertido = (float) $dadosFormulario["preco"];
+    $qtdeConvertido = (int) $dadosFormulario["quantidade"];
+
+    // Adicionando o produto ao array original
+    $produtos[] = [
+        "id" => max($produtosIDs) + 1,
+        "codigo" => $codigoProduto,
+        "nome" => $dadosFormulario["nome"],
+        "descricao" => $dadosFormulario["descricao"],
+        "categoria" => $dadosFormulario["categoria"],
+        "preco" => $precoConvertido,
+        "quantidade" => $qtdeConvertido
+    ];
+
+    return [
+        "sucesso" => true,
+        "mensagem" => "Produto cadastrado com sucesso!"
+    ];
 }
 
 // Função para pesquisar produtos
-function pesquisarProdutos(array $produtos, string $termo): array
+function pesquisarProdutos(array $produtos, string $termo = ""): array
 {
-    return [];
+    $produtosEncontrados = [];
+
+    $termoNormalizdo = trim($termo);
+
+    if (empty($termoNormalizdo)) {
+        return $produtos;
+    }
+
+    foreach ($produtos as $produto) {
+        $produtoEncontradoNome = str_contains(mb_strtolower($produto["nome"]), mb_strtolower($termoNormalizdo));
+
+        if ($produto["descricao"] !== null) {
+            $produtoEncontradoDesc = str_contains(mb_strtolower($produto["descricao"]), mb_strtolower($termoNormalizdo));
+        }
+
+        if (!$produtoEncontradoNome && !$produtoEncontradoDesc) {
+            continue;
+        }
+
+        if ($produtoEncontradoNome) {
+            $produtosEncontrados[] = $produto;
+        }
+
+        if ($produtoEncontradoDesc) {
+            $produtosEncontrados[] = $produto;
+        }
+    }
+
+    if (count($produtosEncontrados) === 0) {
+        return $produtos;
+    }
+
+    return $produtosEncontrados;
 }
 
 // Função para gerar uma descrição formatada
@@ -175,11 +242,30 @@ function gerarResumoProduto(array $produto): string
     return "";
 }
 
-$dadosFormulario = normalizarDadosProduto($dadosFormulario);
-
 print_r($dadosFormulario);
 // var_dump($dadosFormulario["categoria"]);
 
 $status = validarDadosProduto($dadosFormulario, $categoriasPermitidas);
 
 print_r($status);
+
+$codigo = gerarCodigoProduto(4);
+
+var_dump($codigo);
+
+$statusCadProduto = cadastrarProduto($produtos, $dadosFormulario, $categoriasPermitidas);
+
+if (!$statusCadProduto["sucesso"]) {
+    echo "\nErro(s) ao realizar o cadastro do produto:\n";
+    foreach ($statusCadProduto["erros"] as $erro) {
+        echo "• " . $erro . "\n";
+    }
+} else {
+    print_r($statusCadProduto);
+    echo count($produtos);
+}
+
+$produtosEncontrados = pesquisarProdutos($produtos, "gAmEr");
+
+echo "\nProdutos Encontrados:\n";
+print_r($produtosEncontrados);
