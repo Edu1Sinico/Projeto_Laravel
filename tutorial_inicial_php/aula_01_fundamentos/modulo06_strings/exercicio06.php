@@ -240,7 +240,29 @@ function pesquisarProdutos(array $produtos, string $termo = ""): array
 // Função para gerar uma descrição formatada
 function gerarResumoProduto(array $produto): string
 {
-    return "";
+    // Modelo da mensagem em Nowdoc
+    $modelo = <<<'TEXTO'
+        Código: {codigo}
+        Produto: {nome}
+        Descrição: {descricao}
+        Categoria: {categoria}
+        Preço: R$ {preco}
+        Estoque: {quantidade} unidades
+    TEXTO;
+
+    $variaveis = [
+        "{codigo}" => $produto["codigo"],
+        "{nome}" => $produto["nome"],
+        "{descricao}" => $produto["descricao"] ?? "Sem Descrição",
+        "{categoria}" => $produto["categoria"],
+        "{preco}" => $produto["preco"],
+        "{quantidade}" => 
+    ];
+
+    // Substituindo os marcadores pelo seu devido valor:
+    $mensagem = strtr($modelo, $produto);
+
+    return $mensagem;
 }
 
 print_r($dadosFormulario);
@@ -270,3 +292,5 @@ $produtosEncontrados = pesquisarProdutos($produtos, "gAmEr");
 
 echo "\nProdutos Encontrados:\n";
 print_r($produtosEncontrados);
+
+// echo gerarResumoProduto($produtos);
