@@ -201,20 +201,21 @@ function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermi
 // Função para pesquisar produtos
 function pesquisarProdutos(array $produtos, string $termo = ""): array
 {
+    // Lista de produtos encontrados
     $produtosEncontrados = [];
 
-    $termoNormalizdo = trim($termo);
+    // Normalizando o termo
+    $termoNormalizdo = trim(mb_strtolower($termo)) ?? "";
 
+    // Retornar todos os produtos quando o termo estiver vazio.
     if (empty($termoNormalizdo)) {
         return $produtos;
     }
 
     foreach ($produtos as $produto) {
-        $produtoEncontradoNome = str_contains(mb_strtolower($produto["nome"]), mb_strtolower($termoNormalizdo));
-
-        if ($produto["descricao"] !== null) {
-            $produtoEncontradoDesc = str_contains(mb_strtolower($produto["descricao"]), mb_strtolower($termoNormalizdo));
-        }
+        // Encontrando os produtos pelo nome e descrição
+        $produtoEncontradoNome = str_contains(mb_strtolower($produto["nome"] ?? ""), $termoNormalizdo);
+        $produtoEncontradoDesc = str_contains(mb_strtolower($produto["descricao"] ?? ""), $termoNormalizdo);
 
         if (!$produtoEncontradoNome && !$produtoEncontradoDesc) {
             continue;
