@@ -43,11 +43,11 @@ $categoriasPermitidas = [
 // Dados recebidos para o cadastro de um novo produto:
 
 $dadosFormulario = [
-    "nome" => "   Headset Gamer   ",
+    "nome" => "  Headset Gamer   ",
     "descricao" => "   Headset com microfone integrado    ",
     "categoria" => "   Periféricos   ",
-    "preco" => "150.00",
-    "quantidade" => "8"
+    "preco" => "    150.00    ",
+    "quantidade" => "   8   "
 ];
 
 // Função para normalização dos dados
@@ -147,7 +147,7 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
 
     return [
         "sucesso" => true,
-        "erros" => []
+        "erros" => [],
     ];
 }
 
@@ -194,7 +194,8 @@ function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermi
 
     return [
         "sucesso" => true,
-        "mensagem" => "Produto cadastrado com sucesso!"
+        "mensagem" => "Produto cadastrado com sucesso!",
+        "indice" => max($produtosIDs)
     ];
 }
 
@@ -203,13 +204,18 @@ function pesquisarProdutos(array $produtos, string $termo = ""): array
 {
     // Lista de produtos encontrados
     $produtosEncontrados = [];
+    $qtdeProdutosEncontrados = 0;
 
     // Normalizando o termo
     $termoNormalizdo = trim(mb_strtolower($termo)) ?? "";
 
     // Retornar todos os produtos quando o termo estiver vazio.
     if (empty($termoNormalizdo)) {
-        return $produtos;
+        return [
+            "listaProdutos" => $produtos,
+            "qtdeProdutos" => count($produtos),
+            "encontrado" => true
+        ];
     }
 
     foreach ($produtos as $produto) {
@@ -223,18 +229,28 @@ function pesquisarProdutos(array $produtos, string $termo = ""): array
 
         if ($produtoEncontradoNome) {
             $produtosEncontrados[] = $produto;
+            $qtdeProdutosEncontrados++;
         }
 
         if ($produtoEncontradoDesc) {
             $produtosEncontrados[] = $produto;
+            $qtdeProdutosEncontrados++;
         }
     }
 
     if (count($produtosEncontrados) === 0) {
-        return $produtos;
+        return [
+            "mensagem" => "Nenhum produto encontrado.",
+            "qtdeProdutos" => 0,
+            "encontrado" => false
+        ];
     }
 
-    return $produtosEncontrados;
+    return [
+        "listaProdutos" => $produtosEncontrados,
+        "qtdeProdutos" => $qtdeProdutosEncontrados,
+        "encontrado" => true
+    ];
 }
 
 // Função para gerar uma descrição formatada
@@ -255,42 +271,63 @@ function gerarResumoProduto(array $produto): string
         "{nome}" => $produto["nome"],
         "{descricao}" => $produto["descricao"] ?? "Sem Descrição",
         "{categoria}" => $produto["categoria"],
-        "{preco}" => $produto["preco"],
-        "{quantidade}" => 
+        "{preco}" => number_format($produto["preco"], 2, ",", "."),
+        "{quantidade}" => $produto["quantidade"]
     ];
 
     // Substituindo os marcadores pelo seu devido valor:
-    $mensagem = strtr($modelo, $produto);
+    $mensagem = strtr($modelo, $variaveis);
 
     return $mensagem;
 }
 
-print_r($dadosFormulario);
-// var_dump($dadosFormulario["categoria"]);
+// Funções adicionais para exibição
 
-$status = validarDadosProduto($dadosFormulario, $categoriasPermitidas);
+function exibirCadastroProduto(array &$produtos, array $dadosFormulario, array $categoriasPermitidas): void
+{
+    echo "\n===== CADASTRO DE PRODUTO =====\n\n";
 
-print_r($status);
+    $statusCadastro = cadastrarProduto($produtos, $dadosFormulario, $categoriasPermitidas);
 
-$codigo = gerarCodigoProduto(4);
+    if (!$statusCadastro["sucesso"]) {
+        echo "\nErro(s) ao realizar o cadastro do produto:\n";
+        foreach ($statusCadastro["erros"] as $erro) {
+            echo "• " . $erro . "\n";
+        }
+    } else {
+        echo $statusCadastro["mensagem"] . "\n\n";
 
-var_dump($codigo);
-
-$statusCadProduto = cadastrarProduto($produtos, $dadosFormulario, $categoriasPermitidas);
-
-if (!$statusCadProduto["sucesso"]) {
-    echo "\nErro(s) ao realizar o cadastro do produto:\n";
-    foreach ($statusCadProduto["erros"] as $erro) {
-        echo "• " . $erro . "\n";
+        echo gerarResumoProduto($produtos[$statusCadastro["indice"]]);
     }
-} else {
-    print_r($statusCadProduto);
-    echo count($produtos);
 }
 
-$produtosEncontrados = pesquisarProdutos($produtos, "gAmEr");
+function exibirProdutos(array $produtos, string $termo = ""): void
+{
+    $produtosEncontrados = pesquisarProdutos($produtos, $termo);
 
-echo "\nProdutos Encontrados:\n";
-print_r($produtosEncontrados);
+    echo "\n===== PESQUISA DE PRODUTOs =====\n\n";
 
-// echo gerarResumoProduto($produtos);
+    echo "Termo pesquisado: {$termo}\n";
+    echo "Produtos encontrados: {$produtosEncontrados["qtdeProdutos"]}\n\n";
+
+    if ($produtosEncontrados["encontrado"]) {
+        foreach ($produtosEncontrados["listaProdutos"] as $produto) {
+            echo gerarResumoProduto($produto) . "\n\n";
+            echo "-----------------------------\n\n";
+        }
+    } else {
+        echo $produtosEncontrados["mensagem"] . "\n\n";
+    }
+}
+
+// Resultado: 
+
+exibirCadastroProduto($produtos, $dadosFormulario, $categoriasPermitidas);
+
+echo "\n\nInforme um termo para consulta de produtos: ";
+$termo = trim(fgets(STDIN));
+
+exibirProdutos($produtos, $termo);
+
+echo "===== RESUMO =====\n\n";
+echo "Total de produtos cadastrados: " . count($produtos) . "\n\n";
