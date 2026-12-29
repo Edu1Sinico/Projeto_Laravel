@@ -6,18 +6,17 @@ Este material reúne os conceitos trabalhados nas aulas e os aprendizados das co
 
 ## Sumário
 
-1.  [Ambiente, execução e sintaxe](#01--ambiente-execução-e-sintaxe)
-2.  [Variáveis, constantes, tipos e operadores](#02--variáveis-constantes-tipos-e-operadores)
-3.  [Arrays](#03--arrays)
-4.  [Estruturas de controle](#04--estruturas-de-controle)
-5.  [Funções e tipagem](#05--funções-e-tipagem)
-6.  [Strings e funções nativas](#06--strings-e-funções-nativas)
-7.  [Exemplo integrado](#07--exemplo-integrado)
-8.  [Lembretes das correções](#08--lembretes-das-correções)
-9.  [Segurança Web](#09--segurança-web)
-10. [Próximas etapas](#10--próximas-etapas)
+1.  [Ambiente, execução e sintaxe](#01---ambiente-execução-e-sintaxe)
+2.  [Variáveis, constantes, tipos e operadores](#02---variáveis-constantes-tipos-e-operadores)
+3.  [Arrays](#03---arrays)
+4.  [Estruturas de controle](#04---estruturas-de-controle)
+5.  [Funções e tipagem](#05---funções-e-tipagem)
+6.  [Strings e funções nativas](#06---strings-e-funções-nativas)
+7.  [Exemplo integrado](#07---exemplo-integrado)
+8.  [Lembretes das correções](#08---lembretes-das-correções)
+9.  [Segurança Web](#09---segurança-web)
 
-## 01 --- Ambiente, execução e sintaxe
+## 01 - Ambiente, execução e sintaxe
 
 PHP é executado no servidor. Em uma aplicação Web, o navegador envia uma requisição HTTP, o servidor executa o PHP e devolve uma resposta (HTML, JSON etc.). O navegador não recebe normalmente o código-fonte PHP. Também podemos executar scripts diretamente no terminal, sem servidor Web ou banco de dados.
 
@@ -78,7 +77,7 @@ PHP também pode ser incorporado ao HTML:
 <h1><?= htmlspecialchars($nome, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
 ```
 
-## 02 --- Variáveis, constantes, tipos e operadores
+## 02 - Variáveis, constantes, tipos e operadores
 
 PHP possui tipagem dinâmica: uma variável pode receber valores de tipos diferentes ao longo da execução. Variáveis começam com `$` e seus nomes diferenciam maiúsculas e minúsculas. Adotamos camelCase para variáveis e funções.
 
@@ -147,7 +146,7 @@ $texto = $descricao ?? 'Sem descrição';
 
 `isset()` verifica existência e valor não nulo; `??` usa o valor alternativo se a variável/chave não existir ou for nula. `empty()` não é uma validação universal de campos obrigatórios.
 
-## 03 --- Arrays
+## 03 - Arrays
 
 Arrays PHP são mapas ordenados que aceitam chaves inteiras e strings. Podem representar listas, registros associativos e coleções de registros.
 
@@ -223,7 +222,7 @@ unset($produto); // rompe a referência ao último elemento
 
 Use referência somente quando desejar alterar a coleção. Para exibir uma descrição padrão, prefira uma variável local em vez de substituir o dado nulo original.
 
-## 04 --- Estruturas de controle
+## 04 - Estruturas de controle
 
 ``` php
 if ($quantidade === 0) {
@@ -282,7 +281,7 @@ Sintaxe alternativa para HTML:
 
 Também existem `if:`, `elseif:`, `else:` e `endif;`.
 
-## 05 --- Funções e tipagem
+## 05 - Funções e tipagem
 
 Funções permitem encapsular responsabilidades e reutilizar comportamentos. Parâmetros recebem dados; `return` devolve resultados e encerra a função. `void` indica ausência de valor retornado; `?int` permite inteiro ou null.
 
@@ -336,7 +335,7 @@ function validarVenda(array $produto, int $quantidade): array
 
 Fluxo recomendado: buscar índice → verificar `=== null` → obter somente o produto selecionado → validar → atualizar estoque original → retornar resultado → exibir. Não pesquisar a mesma coleção novamente sem necessidade. Funções de apresentação devem receber resultados, não executar vendas ou cadastros.
 
-## 06 --- Strings e funções nativas
+## 06 - Strings e funções nativas
 
 ### Normalização e UTF-8
 
@@ -473,7 +472,7 @@ $termo = $entrada === false ? '' : trim($entrada);
 
 `json_decode(..., true)` converte objetos JSON em arrays associativos. `JSON_THROW_ON_ERROR` permite tratar falhas explicitamente. `fgets()` retorna false em falha ou fim da entrada; STDIN é utilizado no terminal, não como substituto de requisições HTTP.
 
-## 07 --- Exemplo integrado
+## 07 - Exemplo integrado
 
 Exemplo de referência inspirado no exercício 06. As funções assumem campos de formulário simulados como strings ou ausentes; no PHP Web será necessário verificar também o tipo das entradas externas (podem ser arrays).
 
@@ -605,7 +604,7 @@ echo 'Encontrados: ' . $pesquisa['qtdeProdutos'] . PHP_EOL;
 
 A geração de ID por máximo + 1 é apenas didática: pode reutilizar o maior ID excluído e não é adequada para concorrência. No PostgreSQL, utilizar identidade gerada pelo banco. Os preços em float são uma simplificação do exercício.
 
-## 08 --- Lembretes das correções
+## 08 - Lembretes das correções
 
 ### O foreach percorre a coleção inteira! (Exercício 05)
 
@@ -712,7 +711,7 @@ Uma correção possível é ignorar IDs diferentes com `continue`. A solução p
 
 Reinicie os dados de cada cenário para evitar interferência entre testes. Em falhas de cadastro, verifique também que a coleção permaneceu inalterada.
 
-## 09 --- Segurança Web
+## 09 - Segurança Web
 
 Introdução estudada no módulo 06 e roteiro para as próximas etapas. Segurança não é uma única função: cada proteção atende a uma ameaça e contexto diferente.
 
@@ -750,22 +749,3 @@ Em conteúdo textual HTML e atributos devidamente delimitados por aspas, esse es
   ------------------------------------------------------------------------------------------------------------------------
 
 Esses tópicos serão aprofundados nos projetos; esta seção não representa uma implementação completa de segurança. Realizar testes somente em ambientes próprios ou autorizados.
-
-## 10 --- Próximas etapas
-
--   [x] Módulo 01 --- Ambiente e sintaxe
--   [x] Módulo 02 --- Variáveis e operadores
--   [x] Módulo 03 --- Arrays
--   [x] Módulo 04 --- Estruturas de controle
--   [x] Módulo 05 --- Funções e tipagem
--   [x] Módulo 06 --- Strings e funções nativas
--   [ ] Etapa 02 --- PHP Web: HTML, HTTP, GET/POST, superglobais, formulários, include/require e redirecionamentos
--   [ ] Etapa 03 --- CRUD de produtos: PDO e PostgreSQL
--   [ ] Etapa 04 --- Refatoração: orientação a objetos, Models, Services, Repositories, namespaces e Composer
--   [ ] Etapa 05 --- Mini e-commerce: autenticação, sessões, catálogo, carrinho e pedidos simulados
-
-Aplicação posterior: Support Tools, com templates de chamados, padronização de atendimentos e envio de e-mails. O mecanismo de `strtr()` estudado nesta etapa será uma base para o futuro TemplateService.
-
-------------------------------------------------------------------------
-
-Material de revisão das aulas e correções. A conclusão dos exercícios considera os testes relatados pelo estudante. Os exemplos são referências didáticas, não código de produção nem reprodução da versão final do exercício entregue.
