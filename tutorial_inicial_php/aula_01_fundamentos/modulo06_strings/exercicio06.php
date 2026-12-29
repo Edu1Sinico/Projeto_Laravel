@@ -53,8 +53,10 @@ $dadosFormulario = [
 // Função para normalização dos dados
 function normalizarDadosProduto(array $dados): array
 {
+    $descricao = trim($dados["descricao"] ?? "");
+
     $dadosNormalizado["nome"] = trim($dados["nome"] ?? "");
-    $dadosNormalizado["descricao"] = !empty($dados["descricao"]) ? trim($dados["descricao"]) : null;
+    $dadosNormalizado["descricao"] = $descricao === "" ? null : $descricao;
     $dadosNormalizado["categoria"] = trim($dados["categoria"] ?? "");
     $dadosNormalizado["preco"] = trim($dados["preco"] ?? "");
     $dadosNormalizado["quantidade"] = trim($dados["quantidade"] ?? "");
@@ -68,7 +70,7 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
     $erros = [];
 
     // Validação do nome (obrigatório, entre 3 e 100 caracteres)
-    $tamanhoNome = mb_strlen($dados["nome"]);
+    $tamanhoNome = mb_strlen($dados["nome"], "UTF-8");
 
     if ($tamanhoNome < 3 || $tamanhoNome > 100) {
         $erros[] = "Nome inválido! O nome precisa estar entre 3 e 100 caracteres.";
@@ -79,7 +81,7 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
     $tamanhoDescricao = 0;
 
     if (isset($dados["descricao"])) {
-        $tamanhoDescricao = mb_strlen($dados["descricao"]);
+        $tamanhoDescricao = mb_strlen($dados["descricao"], "UTF-8");
     }
 
     if ($tamanhoDescricao > 255) {
@@ -96,36 +98,21 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
 
     // Validação de preço (número válido e maior que zero)
 
-    $validacaoPreco = is_numeric($dados["preco"]);
-
-    if (!$validacaoPreco) {
-        $erros[] = "Preço inválida! Por favor, informe apenas números.";
-    }
-
-    $validacaoPreco = filter_var(
-        (float) $dados["preco"],
-        FILTER_VALIDATE_FLOAT,
-        [
-            "options" => [
-                "min_range" => 1
-            ]
-        ]
+    $preco = filter_var(
+        $dados["preco"],
+        FILTER_VALIDATE_FLOAT
     );
 
-    if (!$validacaoPreco) {
-        $erros[] = "Preço inválida! Por favor, informe um valor maior que zero.";
+    if ($preco === false) {
+        $erros[] = "Preço inválido! Informe um valor numérico.";
+    } elseif (!is_finite($preco) || $preco <= 0) { // A função is_finite() também garante que o valor seja finito.
+        $erros[] = "Preço inválido! Informe um valor maior que zero.";
     }
 
     // Validação da quantidade (número inteiro válido, maior ou igual a zero)
 
-    $validacaoNumero = is_numeric($dados["quantidade"]);
-
-    if (!$validacaoNumero) {
-        $erros[] = "Quantidade inválida! Por favor, informe apenas números.";
-    }
-
-    $validacaoNumero = filter_var(
-        (int) $dados["quantidade"],
+    $quantidade = filter_var(
+        $dados["quantidade"],
         FILTER_VALIDATE_INT,
         [
             "options" => [
@@ -134,8 +121,8 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
         ]
     );
 
-    if (!$validacaoNumero) {
-        $erros[] = "Quantidade inválida! Por favor, informe um valor maior ou igual a zero.";
+    if ($quantidade === false) {
+        $erros[] = "Quantidade inválida! Informe um número inteiro maior ou igual a zero.";
     }
 
     if (!empty($erros)) {
@@ -154,9 +141,7 @@ function validarDadosProduto(array $dados, array $categoriasPermitidas): array
 // Função para gerar o código do produto
 function gerarCodigoProduto(int $id): string
 {
-    $codigo = sprintf("PROD-%03d", $id);
-
-    return $codigo;
+    return sprintf("PROD-%03d", $id);
 }
 
 // Função para cadastrar um produto
@@ -174,7 +159,10 @@ function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermi
     // Geração do código do produto
     $produtosIDs = array_column($produtos, "id");
 
-    $codigoProduto = gerarCodigoProduto(max($produtosIDs) + 1);
+    // Caso não exista nenhum produto cadastrado, ele atribui 1 no lugar.
+    $novoId = empty($produtosIDs) ? 1 : max($produtosIDs) + 1;
+
+    $codigoProduto = gerarCodigoProduto($novoId);
 
     // Conversão de preço e quantidade
 
@@ -182,8 +170,8 @@ function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermi
     $qtdeConvertido = (int) $dadosFormulario["quantidade"];
 
     // Adicionando o produto ao array original
-    $produtos[] = [
-        "id" => max($produtosIDs) + 1,
+    $novoProduto = [
+        "id" => $novoId,
         "codigo" => $codigoProduto,
         "nome" => $dadosFormulario["nome"],
         "descricao" => $dadosFormulario["descricao"],
@@ -192,10 +180,12 @@ function cadastrarProduto(array &$produtos, array $dados, array $categoriasPermi
         "quantidade" => $qtdeConvertido
     ];
 
+    $produtos[] = $novoProduto;
+
     return [
         "sucesso" => true,
         "mensagem" => "Produto cadastrado com sucesso!",
-        "indice" => max($produtosIDs)
+        "produto" => $novoProduto
     ];
 }
 
@@ -204,43 +194,34 @@ function pesquisarProdutos(array $produtos, string $termo = ""): array
 {
     // Lista de produtos encontrados
     $produtosEncontrados = [];
-    $qtdeProdutosEncontrados = 0;
 
     // Normalizando o termo
-    $termoNormalizdo = trim(mb_strtolower($termo)) ?? "";
+    $termoNormalizado = mb_strtolower(trim($termo), "UTF-8");
 
     // Retornar todos os produtos quando o termo estiver vazio.
-    if (empty($termoNormalizdo)) {
+    if ($termoNormalizado === "") {
         return [
             "listaProdutos" => $produtos,
             "qtdeProdutos" => count($produtos),
-            "encontrado" => true
+            "encontrado" => count($produtos) > 0
         ];
     }
 
     foreach ($produtos as $produto) {
         // Encontrando os produtos pelo nome e descrição
-        $produtoEncontradoNome = str_contains(mb_strtolower($produto["nome"] ?? ""), $termoNormalizdo);
-        $produtoEncontradoDesc = str_contains(mb_strtolower($produto["descricao"] ?? ""), $termoNormalizdo);
+        $produtoEncontradoNome = str_contains(mb_strtolower($produto["nome"] ?? ""), $termoNormalizado);
+        $produtoEncontradoDesc = str_contains(mb_strtolower($produto["descricao"] ?? ""), $termoNormalizado);
 
         if (!$produtoEncontradoNome && !$produtoEncontradoDesc) {
             continue;
         }
 
-        if ($produtoEncontradoNome) {
-            $produtosEncontrados[] = $produto;
-            $qtdeProdutosEncontrados++;
-        }
-
-        if ($produtoEncontradoDesc) {
-            $produtosEncontrados[] = $produto;
-            $qtdeProdutosEncontrados++;
-        }
+        $produtosEncontrados[] = $produto;
     }
 
     if (count($produtosEncontrados) === 0) {
         return [
-            "mensagem" => "Nenhum produto encontrado.",
+            "listaProdutos" => [],
             "qtdeProdutos" => 0,
             "encontrado" => false
         ];
@@ -248,8 +229,8 @@ function pesquisarProdutos(array $produtos, string $termo = ""): array
 
     return [
         "listaProdutos" => $produtosEncontrados,
-        "qtdeProdutos" => $qtdeProdutosEncontrados,
-        "encontrado" => true
+        "qtdeProdutos" => count($produtosEncontrados),
+        "encontrado" => count($produtosEncontrados) > 0
     ];
 }
 
@@ -283,11 +264,9 @@ function gerarResumoProduto(array $produto): string
 
 // Funções adicionais para exibição
 
-function exibirCadastroProduto(array &$produtos, array $dadosFormulario, array $categoriasPermitidas): void
+function exibirCadastroProduto(array $statusCadastro): void
 {
     echo "\n===== CADASTRO DE PRODUTO =====\n\n";
-
-    $statusCadastro = cadastrarProduto($produtos, $dadosFormulario, $categoriasPermitidas);
 
     if (!$statusCadastro["sucesso"]) {
         echo "\nErro(s) ao realizar o cadastro do produto:\n";
@@ -297,14 +276,12 @@ function exibirCadastroProduto(array &$produtos, array $dadosFormulario, array $
     } else {
         echo $statusCadastro["mensagem"] . "\n\n";
 
-        echo gerarResumoProduto($produtos[$statusCadastro["indice"]]);
+        echo gerarResumoProduto($statusCadastro["produto"]);
     }
 }
 
-function exibirProdutos(array $produtos, string $termo = ""): void
+function exibirProdutos(array $produtosEncontrados, string $termo = ""): void
 {
-    $produtosEncontrados = pesquisarProdutos($produtos, $termo);
-
     echo "\n===== PESQUISA DE PRODUTOs =====\n\n";
 
     echo "Termo pesquisado: {$termo}\n";
@@ -316,18 +293,22 @@ function exibirProdutos(array $produtos, string $termo = ""): void
             echo "-----------------------------\n\n";
         }
     } else {
-        echo $produtosEncontrados["mensagem"] . "\n\n";
+        echo "Nenhum produto encontrado!\n\n";
     }
 }
 
 // Resultado: 
 
-exibirCadastroProduto($produtos, $dadosFormulario, $categoriasPermitidas);
+$statusCadastro = cadastrarProduto($produtos, $dadosFormulario, $categoriasPermitidas);
+
+exibirCadastroProduto($statusCadastro);
 
 echo "\n\nInforme um termo para consulta de produtos: ";
-$termo = trim(fgets(STDIN));
+$termo = trim(fgets(STDIN) ?: "");
 
-exibirProdutos($produtos, $termo);
+$produtosEncontrados = pesquisarProdutos($produtos, $termo);
+
+exibirProdutos($produtosEncontrados, $termo);
 
 echo "===== RESUMO =====\n\n";
 echo "Total de produtos cadastrados: " . count($produtos) . "\n\n";
